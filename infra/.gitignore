@@ -1,5 +1,0 @@
-# Environment variables with secrets
-.env
-
-# Keep .env.example for documentation
-!.env.example

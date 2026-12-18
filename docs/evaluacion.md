@@ -58,6 +58,17 @@ de correo y los proxies de la instancia de evaluación.
    backend. Ambos scripts se pueden ejecutar de nuevo. Desplegá primero el
    backend y después el frontend. En Vercel, el rewrite de `/api` de la instancia
    de evaluación tiene que apuntar a su propio backend.
+
+   Desde el repositorio del frontend, generá la configuración de Vercel con
+   el origen de la API de evaluación. Vinculá la CLI al proyecto de evaluación
+   antes de desplegar. Usá el dominio estable de ese proyecto para la URL de
+   los enlaces de recuperación y para la lista de orígenes de la API.
+
+   ```bash
+   configuracion_evaluacion=$(mktemp -d)/vercel.json
+   node scripts/vercel-evaluation-config.mjs https://api-evaluacion.example > "$configuracion_evaluacion" &&
+     vercel --local-config "$configuracion_evaluacion"
+   ```
 4. Configurá `FRONTEND_URL` con el origen HTTPS de evaluación, `ALLOWED_ORIGINS`
    con los orígenes autorizados y el proveedor de correo con un remitente
    verificado. Usá `DB_SSL_CA` si tu proveedor usa una CA privada. Verificá la

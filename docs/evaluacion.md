@@ -11,22 +11,99 @@ configuración desplegadas.
 | --- | --- | --- |
 | Inicio de sesión y verificación | La contraseña de un registro pendiente vive en la memoria de la pestaña. El navegador usa cookies HttpOnly y guarda solo un indicador de sesión. El estado de verificación exige autenticación y pertenencia. | Iniciar sesión, observar las cookies y comprobar que el almacenamiento local carece de contraseñas, JWT y perfiles. La pestaña del correo avisa a la original en el mismo navegador. Si el enlace se abre en otro dispositivo, se puede volver al formulario e iniciar sesión. |
 | Roles y catálogos | La API consulta el rol y el estado vigentes de la cuenta. Las fichas de socios y distribuidores requieren permisos. Un distribuidor solo puede modificar productos asignados y consultar su ficha desde el listado. El catálogo público omite las identidades de distribuidores. | Ejecutar las pruebas de API y comparar el acceso de un visitante, un cliente, un distribuidor y un administrador. |
-| Renovación y diagnósticos | La rotación del token de renovación bloquea su fila en PostgreSQL. El diagnóstico detallado requiere rol de administrador. Los logs generales de API evitan registrar cuerpos y URLs concretas. | Ejecutar los casos de renovación concurrente, de diagnóstico y de cambio de rol con una sesión abierta. |
+| Sesiones y diagnósticos | La rotación, el cierre y la recuperación serializan los cambios de sesión por usuario. El cierre revoca la sesión del navegador y la recuperación revoca todas las sesiones anteriores. El diagnóstico detallado requiere rol de administrador. | Ejecutar los casos de renovación concurrente, cierre tras renovación, diagnóstico y cambio de rol. En la web, simular que la API queda indisponible y luego reintentar el cierre. |
+| Recuperación de cuenta | Se genera un enlace de un solo uso que vence a los 30 minutos. La API guarda su hash y responde igual ante un correo existente y uno desconocido. El enlace usa un fragmento y el remitente desactiva el seguimiento de clics para este mensaje. | Solicitar el enlace con una cuenta verificada, cambiar la clave y comprobar que el enlace anterior y las sesiones anteriores dejan de funcionar. |
 | Precios por distribuidor | Las tarjetas, el carrito y el alta de ventas toman el precio de la oferta. En Productos se puede editar una oferta o volver al precio base. | Cambiar el precio de un distribuidor, comprobar el precio de otro y registrar una venta. Restablecer el precio base y comprobar que el histórico conserva el importe cobrado. |
 | Historial de ventas | La API rechaza borrar productos asociados con ventas. | Mostrar el caso de integridad histórica en las pruebas de API. |
-| Perímetro web | La API valida el origen de las escrituras de navegador con una lista exacta. Los límites de login y de correo están montados en las rutas correspondientes. Vercel tiene una política de contenido y de referencias. Las fuentes e íconos se sirven localmente. | Mostrar los encabezados en la instancia de evaluación y comprobar el flujo de login, tienda e imágenes con la política activa. |
+| Perímetro web | La API valida el origen de las escrituras de navegador con una lista exacta y aplica límites a login, verificación y recuperación. PostgreSQL verifica certificados en producción. Vercel tiene políticas de contenido y de referencias. Las fuentes e íconos se sirven localmente. | Mostrar los encabezados en la instancia de evaluación y comprobar login, tienda, imágenes y recuperación con las políticas desplegadas. |
 | Términos, privacidad y cookies | Los textos EN/ES describen la simulación, las cookies de sesión, el almacenamiento local, los proveedores y el canal para derechos. Se retiraron teléfonos y horarios de soporte sin respaldo. | Abrir las tres páginas legales, cambiar el idioma y comprobar que el aviso de almacenamiento usa una acción de cierre. |
 
-## Pendientes para la evaluación y el despliegue
+Ejecutá `pnpm test` en el backend y `CI=true pnpm test:ci` en el frontend con
+Chromium instalado. En local se comprobó el inicio y cierre en modo producción
+con un PostgreSQL TLS aislado, además del flujo de recuperación en Chromium con
+un SMTP de captura. Repetí la comprobación en las URLs finales con el proveedor
+de correo y los proxies de la instancia de evaluación.
 
-| Prioridad | Punto | Evidencia que falta |
-| --- | --- | --- |
-| Alta | Separación de la demo y del entorno de evaluación | Confirmar que la instancia acordada usa una base exclusiva y desechable, sin datos personales reales. Las credenciales de seed son públicas. Entregar credenciales de evaluación por separado y verificar que la base pública carezca de cuentas privilegiadas con esas claves. |
-| Alta | Procesos de privacidad | Identificar con el equipo al responsable y su domicilio, definir plazo de conservación por tipo de dato y probar una solicitud de acceso, corrección y supresión. Documentar la región, los contratos con proveedores y las condiciones de transferencia de datos fuera de Argentina si se procesan datos personales. |
-| Media | Dependencias del backend | La auditoría de producción dejó nueve avisos moderados en dependencias transitivas de migraciones, cron, logging, Swagger y UploadThing. Revisar cada aviso y reevaluar las actualizaciones de versión mayor. |
-| Media | Brechas en la cobertura de autenticación | El frontend tiene pantallas de recuperación de contraseña, pero esta API no implementa los endpoints correspondientes. Documentar esa limitación y evitar presentarla como una funcionalidad operativa. |
-| Media | Sesiones y operación | Probar el cierre con una API temporalmente indisponible, la recuperación de una cuenta y las políticas efectivas detrás de Render y Vercel. Los límites en memoria se aplican por instancia. Validar la topología de proxies antes de configurar la confianza en sus cabeceras. |
-| Media | Licencias y material académico | Registrar la autoría o licencia del logo, capturas, imágenes y demás material externo. El repositorio público de coordinación carece de una licencia general. Los titulares del proyecto tienen que elegirla si quieren conceder permisos de reutilización. Los avisos de las fuentes se distribuyen junto con sus archivos. |
+## Preparación de la instancia de evaluación
+
+1. Creá una base PostgreSQL exclusiva y una cuenta de servicio propia para la
+   evaluación. Usá un frontend y una API separados de la demo, con credenciales
+   y secretos de sesión propios. Autorizá por escrito el alcance, los dominios
+   y la ventana de evaluación. Usá datos ficticios.
+2. Para una prueba local, creá una base **vacía** con nombre terminado en
+   `_evaluation` y generá el esquema. El comando siguiente parte de PostgreSQL
+   local y usa una ruta nueva en un directorio privado. Genera una contraseña
+   aleatoria por cuenta y guarda el archivo con permisos `0600`. El script de
+   seed solo se conecta por loopback y rechaza una base de evaluación con usuarios
+   o productos. Para la instancia separada, cargá el conjunto en la base local
+   dedicada y restaurá una copia con el canal de administración del proveedor.
+   Entregá las credenciales por separado, con acceso limitado al equipo evaluador.
+
+   ```bash
+   # Desde el backend, con la base garrsys_evaluation recién creada.
+   pnpm build
+   DB_NAME=garrsys_evaluation pnpm schema:create
+   DB_NAME=garrsys_evaluation pnpm seed --evaluation /ruta/privada/credenciales.json
+   ```
+
+   Ejecutá `schema:create` únicamente sobre esa base recién creada. El comando
+   reemplaza el esquema de destino. El seed convencional y el admin de desarrollo
+   son para el entorno local. En la instancia pública, verificá por el canal de
+   administración que las cuentas que alguna vez se importaron de un seed se
+   hayan desactivado, eliminado o dotado de credenciales nuevas. Revocá sus
+   sesiones anteriores por el mismo canal. Para probar correo usá un buzón
+   controlado por el equipo, con una cuenta de evaluación verificada.
+3. Antes del despliegue, respaldá la base de destino y ejecutá, en ese orden,
+   `scripts/add-distributor-price.sql` y `scripts/add-auth-recovery.sql` del
+   backend. Ambos scripts se pueden ejecutar de nuevo. Desplegá primero el
+   backend y después el frontend. En Vercel, el rewrite de `/api` de la instancia
+   de evaluación tiene que apuntar a su propio backend.
+4. Configurá `FRONTEND_URL` con el origen HTTPS de evaluación, `ALLOWED_ORIGINS`
+   con los orígenes autorizados y el proveedor de correo con un remitente
+   verificado. Usá `DB_SSL_CA` si tu proveedor usa una CA privada. Verificá la
+   cadena de proxies antes de habilitar `TRUST_PROXY`. Los límites de solicitudes
+   actuales son por proceso, por lo que una evaluación con múltiples instancias
+   requiere verificar también el límite compartido en el perímetro.
+5. Sobre la URL de evaluación, verificá `/health`, el Swagger, las pantallas
+   legales ES/EN, login, renovación, logout, el correo de recuperación y una
+   compra con precio por distribuidor. Comprobá que el navegador reciba cookies
+   `Secure`, `HttpOnly` y `SameSite=Strict`, y que el proxy conserve los
+   encabezados de origen. Acordá cuándo retirar las cuentas y destruir la base
+   de evaluación.
+6. Tras integrar backend y frontend, actualizá ambos submódulos en GarrSYS a los
+   commits publicados y revisá un `git clone --recurse-submodules` limpio antes
+   de entregar. Las ramas destino son `main` en backend y `deploy/vercel` en
+   frontend. Ejecutá estos comandos desde la rama de entrega de GarrSYS una vez
+   que ambas ramas destino tengan los cambios esperados.
+
+   ```bash
+   git submodule update --init --recursive
+   git submodule update --remote --checkout apps/backend apps/frontend
+   git diff --submodule=log
+   git add apps/backend apps/frontend
+   git commit -m "Actualizar backend y frontend para la evaluación"
+   ```
+
+## Privacidad, licencias y evidencia final
+
+| Punto | Qué debe confirmar el equipo |
+| --- | --- |
+| Responsable y contacto | Definí quién es responsable del tratamiento, su domicilio y quién atiende el correo publicado. Incorporá esos datos al aviso antes de habilitar el ingreso de datos personales reales. |
+| Derechos y retención | Definí plazos y responsables para perfiles, verificaciones, sesiones, ventas, logs, respaldos y servicios externos. Con una identidad ficticia, verificá lectura de perfil y corrección de teléfono o domicilio. Para una solicitud de acceso completa, corroborá identidad por un canal seguro, reuní los datos de la cuenta y entregalos por un canal privado. Para supresión, revisá relaciones con ventas y plazos aplicables, revocá el acceso y verificá el tratamiento de datos, copias y proveedores según la decisión documentada. Registrá la respuesta y probá la supresión en la base de evaluación. |
+| Proveedores | Confirmá región, retención y contratos en los paneles de Vercel, Render, Neon, correo y almacenamiento. Cuando haya transferencias de datos personales, documentá la base aplicable y actualizá el aviso. |
+| Material académico | Inventariá el logo, imágenes, capturas y demás material externo, con fuente, autoría y permisos de uso. Las fuentes vendorizadas incluyen sus avisos. Si los titulares quieren conceder permisos de reutilización del repositorio de coordinación, tienen que elegir y publicar su licencia. Revisá la pauta de la cátedra sobre atribución de materiales, herramientas y aportes del equipo. |
+| Dependencias | La auditoría de producción del frontend quedó en cero y la del backend en un aviso moderado de `@effect/platform`, fijado por UploadThing. Revisá la auditoría antes de entregar e incorporá la actualización compatible cuando el SDK la publique. |
+
+Los artículos 14 y 16 de la Ley 25.326 establecen, respectivamente, diez días
+corridos para responder al acceso y cinco días hábiles para tramitar
+rectificación, actualización o supresión. Si se habilitan datos reales, asigná
+estos plazos al canal de atención y registrá las resoluciones.
+
+El frontend distribuye Sora, Inter y JetBrains Mono con SIL OFL y Material
+Symbols con Apache 2.0. Los avisos están en `src/assets/fonts`. El script
+opcional de imágenes de ejemplo señala a Placehold.co. GarrSYS versiona tres
+capturas en `docs/screenshots`. Queda por documentar la procedencia del logo,
+el avatar, los favicons y los recursos subidos al catálogo.
 
 Fuentes normativas para la revisión en Argentina.
 

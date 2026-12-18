@@ -137,21 +137,22 @@ pnpm start
 
 ## Usuarios de Prueba
 
-Después de cargar los datos de prueba, puedes ingresar con estas credenciales:
+Estas credenciales corresponden al seed local. Para preparar una instancia
+separada, seguí la [guía de evaluación](evaluacion.md).
 
-| Rol | Email | Password | Funciones |
+| Rol | Usuario | Password | Funciones |
 |-----|-------|----------|-----------|
-| **Admin** | `thomas.shelby@shelbyltd.co.uk` | `password123` | Acceso total, gestión de usuarios |
-| **Partner 1** | `arthur.shelby@shelbyltd.co.uk` | `password123` | Consejo, decisiones |
-| **Partner 2** | `polly.gray@shelbyltd.co.uk` | `password123` | Consejo, decisiones |
-| **Distributor 1** | `john.shelby@shelbyltd.co.uk` | `password123` | Ventas, inventario |
-| **Distributor 2** | `michael.gray@shelbyltd.co.uk` | `password123` | Ventas, inventario |
-| **Distributor 3** | `isaiah.jesus@shelbyltd.co.uk` | `password123` | Ventas, inventario |
-| **Client 1** | `alfie@solomonsltd.co.uk` | `password123` | Compras |
-| **Client 2** | `johnny@example.com` | `password123` | Compras |
-| **Client 3** | `aberama@goldltd.com` | `password123` | Compras |
-| **Authority 1** | `campbell@birminghampd.gov.uk` | `password123` | Inspecciones |
-| **Authority 2** | `moss@birminghampd.gov.uk` | `password123` | Inspecciones |
+| **Admin** | `thomas.shelby` | `password123` | Acceso total, gestión de usuarios |
+| **Partner 1** | `arthur.shelby` | `password123` | Consejo, decisiones |
+| **Partner 2** | `polly.gray` | `password123` | Consejo, decisiones |
+| **Distributor 1** | `john.shelby` | `password123` | Ventas, inventario |
+| **Distributor 2** | `michael.gray` | `password123` | Ventas, inventario |
+| **Distributor 3** | `isaiah.jesus` | `password123` | Ventas, inventario |
+| **Client 1** | `alfie.solomons` | `password123` | Compras |
+| **Client 2** | `johnny.dogs` | `password123` | Compras |
+| **Client 3** | `aberama.gold` | `password123` | Compras |
+| **Authority 1** | `insp.campbell` | `password123` | Inspecciones |
+| **Authority 2** | `moss.officer` | `password123` | Inspecciones |
 
 **Datos de prueba incluidos:** 15 zonas, 26 productos, 27 usuarios, 12 ventas,
 10 sobornos, 8 decisiones del consejo y 4 revisiones mensuales.
@@ -180,7 +181,7 @@ curl http://localhost:3000/api-docs
 curl -X POST http://localhost:3000/api/auth/login \
   -H "Content-Type: application/json" \
   -d '{
-    "email": "thomas.shelby@shelbyltd.co.uk",
+    "email": "thomas.shelby",
     "password": "password123"
   }'
 ```

@@ -66,7 +66,8 @@ cd apps/backend && pnpm seed             # sample data
 cd ../frontend && pnpm install && pnpm start   # app on http://localhost:4200
 ```
 
-Log in as `thomas.shelby` with the password `password123` to see it as an admin.
+For local development, log in as `thomas.shelby` with the sample password
+`password123`. The evaluation seed generates credentials for a separate database.
 There is a longer [guide in Spanish](docs/guia.md), with every sample user and
 common problems.
 
@@ -74,8 +75,8 @@ common problems.
 
 - Screens load whole lists and filter them in the browser. That is fine for this
   amount of data, but not for tens of thousands of sales.
-- The database schema is synchronised by the ORM in development; there are no
-  versioned migrations yet.
+- The ORM synchronises the schema in development. Apply the SQL scripts listed
+  in the [evaluation guide](docs/evaluacion.md) when updating a deployed database.
 
 ## Evaluation
 

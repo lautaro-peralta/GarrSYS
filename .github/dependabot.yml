@@ -1,0 +1,8 @@
+# Un PR por submódulo cuando hay commits nuevos. Dependabot lo actualiza o lo
+# cierra solo, así que nunca se acumulan.
+version: 2
+updates:
+  - package-ecosystem: gitsubmodule
+    directory: /
+    schedule:
+      interval: weekly

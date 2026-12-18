@@ -8,8 +8,7 @@ sales, distributors, territories, and the bribes that keep the authorities quiet
 [Backend](https://github.com/lautaro-peralta/tgs-backend) ·
 [Frontend](https://github.com/lautaro-peralta/tgs-frontend)
 
-> The API runs on a free plan and sleeps when idle: the first request can take
-> about a minute.
+> The API runs on Render's free plan, and a cron job pings it so it doesn't go to sleep.
 
 ![Sales screen with revenue, monthly chart and the list of sales](docs/screenshots/sales.webp)
 

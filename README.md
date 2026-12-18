@@ -78,6 +78,12 @@ common problems.
 - The database schema is synchronised by the ORM in development; there are no
   versioned migrations yet.
 
+## Evaluation
+
+See the [evaluation review](docs/evaluacion.md) for verification steps, outstanding
+risks and privacy requirements. Use the [security policy](SECURITY.md) to report
+findings or coordinate testing.
+
 ## Team
 
 University project for *Software Development* at

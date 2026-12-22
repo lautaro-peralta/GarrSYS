@@ -24,6 +24,13 @@ con un PostgreSQL TLS aislado, además del flujo de recuperación en Chromium co
 un SMTP de captura. Repetí la comprobación en las URLs finales con el proveedor
 de correo y los proxies de la instancia de evaluación.
 
+## Controles de la entrega
+
+- El catálogo de clientes identifica al distribuidor por UUID. El carrito de la pestaña conserva identificadores y cantidades para la cuenta activa. Cerrá sesión y comprobá que el siguiente usuario no hereda el carrito.
+- Los resúmenes, búsquedas, listados y detalles de ventas comparten el alcance de cada perfil. Administradores y socios con perfil vinculado pueden revisar el conjunto. Si el socio también tiene un rol operativo, se aplica el alcance operativo. Los pedidos personales usan el perfil de la sesión.
+- Los enlaces de verificación vencen a los 15 minutos y solo admiten una confirmación. La limpieza diaria elimina credenciales vencidas y altas pendientes sin actividad una vez transcurridos siete días. Las cuentas previas se conservan.
+- En GitHub, verificá que las revisiones de la API y la web tengan sus pruebas y auditorías aprobadas antes de integrar. El control de GarrSYS comprueba que los submódulos incluyan las migraciones y la configuración de evaluación. La sincronización de la web es manual y propone una revisión separada.
+
 ## Preparación de la instancia de evaluación
 
 1. Creá una base PostgreSQL exclusiva y una cuenta de servicio propia para la
@@ -46,17 +53,20 @@ de correo y los proxies de la instancia de evaluación.
    DB_NAME=garrsys_evaluation pnpm seed --evaluation /ruta/privada/credenciales.json
    ```
 
-   Ejecutá `schema:create` únicamente sobre esa base recién creada. El comando
-   reemplaza el esquema de destino. El seed convencional y el admin de desarrollo
+   `schema:create` se detiene si el destino contiene tablas o es remoto.
+   La carga de evaluación conserva los datos existentes y rechaza una segunda carga.
+   El seed convencional y el admin de desarrollo
    son para el entorno local. En la instancia pública, verificá por el canal de
    administración que las cuentas que alguna vez se importaron de un seed se
    hayan desactivado, eliminado o dotado de credenciales nuevas. Revocá sus
    sesiones anteriores por el mismo canal. Para probar correo usá un buzón
    controlado por el equipo, con una cuenta de evaluación verificada.
 3. Antes del despliegue, respaldá la base de destino y ejecutá, en ese orden,
-   `scripts/add-distributor-price.sql` y `scripts/add-auth-recovery.sql` del
-   backend. Ambos scripts se pueden ejecutar de nuevo. Desplegá primero el
-   backend y después el frontend. En Vercel, el rewrite de `/api` de la instancia
+   `scripts/add-distributor-price.sql`, `scripts/add-auth-recovery.sql` y
+   `scripts/harden-email-verification.sql` del backend. Pausá las escrituras y
+   la emisión de enlaces antes de migrar. El último script convierte tokens
+   anteriores en hashes. Ensayá la restauración del respaldo antes del cambio.
+   Desplegá primero el backend y después el frontend. En Vercel, el rewrite de `/api` de la instancia
    de evaluación tiene que apuntar a su propio backend.
 
    Desde el repositorio del frontend, generá la configuración de Vercel con
@@ -69,8 +79,10 @@ de correo y los proxies de la instancia de evaluación.
    node scripts/vercel-evaluation-config.mjs https://api-evaluacion.example > "$configuracion_evaluacion" &&
      vercel --local-config "$configuracion_evaluacion"
    ```
-4. Configurá `FRONTEND_URL` con el origen HTTPS de evaluación, `ALLOWED_ORIGINS`
-   con los orígenes autorizados y el proveedor de correo con un remitente
+4. Antes de iniciar la API, configurá `FRONTEND_URL` con el origen HTTPS de
+   evaluación sin barra final e incluilo en `ALLOWED_ORIGINS`. Habilitá
+   `EMAIL_VERIFICATION_REQUIRED`, `ENABLE_SECURITY_HEADERS` y `ENABLE_RATE_LIMITING`.
+   Usá un proveedor de correo con un remitente
    verificado. Usá `DB_SSL_CA` si tu proveedor usa una CA privada. Verificá la
    cadena de proxies antes de habilitar `TRUST_PROXY`. Los límites de solicitudes
    actuales son por proceso, por lo que una evaluación con múltiples instancias
@@ -103,7 +115,7 @@ de correo y los proxies de la instancia de evaluación.
 | Derechos y retención | Definí plazos y responsables para perfiles, verificaciones, sesiones, ventas, logs, respaldos y servicios externos. Con una identidad ficticia, verificá lectura de perfil y corrección de teléfono o domicilio. Para una solicitud de acceso completa, corroborá identidad por un canal seguro, reuní los datos de la cuenta y entregalos por un canal privado. Para supresión, revisá relaciones con ventas y plazos aplicables, revocá el acceso y verificá el tratamiento de datos, copias y proveedores según la decisión documentada. Registrá la respuesta y probá la supresión en la base de evaluación. |
 | Proveedores | Confirmá región, retención y contratos en los paneles de Vercel, Render, Neon, correo y almacenamiento. Cuando haya transferencias de datos personales, documentá la base aplicable y actualizá el aviso. |
 | Material académico | Inventariá el logo, imágenes, capturas y demás material externo, con fuente, autoría y permisos de uso. Las fuentes vendorizadas incluyen sus avisos. Si los titulares quieren conceder permisos de reutilización del repositorio de coordinación, tienen que elegir y publicar su licencia. Revisá la pauta de la cátedra sobre atribución de materiales, herramientas y aportes del equipo. |
-| Dependencias | La auditoría de producción del frontend quedó en cero y la del backend en un aviso moderado de `@effect/platform`, fijado por UploadThing. Revisá la auditoría antes de entregar e incorporá la actualización compatible cuando el SDK la publique. |
+| Dependencias | Repetí `pnpm audit --prod` en cada servicio y `pnpm test:security` en la web. Revisá los avisos de herramientas de desarrollo y probá las cargas de imágenes al actualizar UploadThing. La API resuelve `@effect/platform` en la versión corregida mediante una regla explícita del gestor de paquetes. |
 
 Los artículos 14 y 16 de la Ley 25.326 establecen, respectivamente, diez días
 corridos para responder al acceso y cinco días hábiles para tramitar

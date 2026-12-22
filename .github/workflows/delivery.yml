@@ -1,0 +1,24 @@
+name: Delivery
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  delivery:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - name: Verify the pinned release and development services
+        run: |
+          test -f apps/backend/scripts/add-distributor-price.sql
+          test -f apps/backend/scripts/add-auth-recovery.sql
+          test -f apps/backend/scripts/harden-email-verification.sql
+          test -f apps/frontend/scripts/vercel-evaluation-config.mjs
+          test -f apps/frontend/pnpm-lock.yaml
+          test -f apps/backend/pnpm-lock.yaml
+          docker compose -f infra/docker-compose.yml config --quiet

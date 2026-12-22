@@ -7,14 +7,14 @@ Para una visión general del proyecto, ver el [README](../README.md).
 
 ### Software Obligatorio
 - **Node.js** >= 22 LTS
-- **pnpm** >= 9 (gestor de paquetes)
+- **Corepack** para usar la versión de pnpm de cada servicio
 - **Docker** >= 24 y **Docker Compose** >= 2
 - **Git** (con soporte para submódulos)
 
 ### Verificar instalación
 ```bash
 node --version       # v22+
-pnpm --version       # 9+
+corepack enable
 docker --version     # 24+
 docker compose version
 git --version
@@ -161,15 +161,16 @@ separada, seguí la [guía de evaluación](evaluacion.md).
 
 ## Cargar Datos de Prueba
 
-Con el backend iniciado al menos una vez (crea las tablas):
+Para la primera carga en una base local vacía, antes de iniciar la API
 
 ```bash
 cd apps/backend
+pnpm build
+pnpm schema:create
 pnpm seed
 ```
 
-Vacía todas las tablas antes de cargar, y sólo se conecta a `localhost`. Desde la
-raíz también funciona `make load-data`.
+La carga inicial se detiene si la base ya tiene datos. El comando `make load-data` ejecuta la misma carga. Para reemplazar datos de una demo local descartable en `tpdesarrollo` existe `pnpm seed --reset-demo`. Ese comando borra los datos de la demo.
 
 ### Verificar que los datos se cargaron
 
@@ -341,7 +342,7 @@ nvm use 22
 
 **Solución:**
 ```bash
-npm install -g pnpm@latest
+corepack enable
 pnpm --version  # Verificar
 ```
 

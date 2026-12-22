@@ -49,7 +49,7 @@ repositories run their tests in CI on every pull request.
 
 ## Run it locally
 
-You need Node 22, pnpm and Docker.
+Use Node 24, Corepack and Docker. Run `corepack enable` to select the pinned pnpm version in each service.
 
 ```bash
 git clone --recurse-submodules https://github.com/lautaro-peralta/garrsys.git
@@ -57,13 +57,16 @@ cd garrsys
 make start                               # PostgreSQL and Redis
 
 cd apps/backend
-pnpm install
+pnpm install --frozen-lockfile
 cp .env.example .env.development         # then set JWT_SECRET
+pnpm build && pnpm schema:create         # first run on an empty local database only
+pnpm seed                                # sample data, once
 pnpm start:dev                           # API on http://localhost:3000
 
 # in another terminal
-cd apps/backend && pnpm seed             # sample data
-cd ../frontend && pnpm install && pnpm start   # app on http://localhost:4200
+cd apps/frontend
+pnpm install --frozen-lockfile --ignore-scripts
+pnpm start                               # app on http://localhost:4200
 ```
 
 For local development, log in as `thomas.shelby` with the sample password

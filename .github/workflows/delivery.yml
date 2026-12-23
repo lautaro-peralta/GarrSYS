@@ -15,6 +15,8 @@ jobs:
           persist-credentials: false
       - name: Verify the pinned release and development services
         run: |
+          test -f apps/backend/scripts/migrate-money-columns.sql
+          test -f apps/backend/scripts/link-verified-distributors.sql
           test -f apps/backend/scripts/add-distributor-price.sql
           test -f apps/backend/scripts/add-auth-recovery.sql
           test -f apps/backend/scripts/harden-email-verification.sql

@@ -61,11 +61,15 @@ de correo y los proxies de la instancia de evaluación.
    hayan desactivado, eliminado o dotado de credenciales nuevas. Revocá sus
    sesiones anteriores por el mismo canal. Para probar correo usá un buzón
    controlado por el equipo, con una cuenta de evaluación verificada.
-3. Antes del despliegue, respaldá la base de destino y ejecutá, en ese orden,
+3. Antes del despliegue, respaldá la base de destino y ensayá la restauración.
+   Verificá que los importes y subtotales admitan centavos. Para bases con
+   precios enteros, revisá primero `scripts/migrate-money-columns.sql`. Verificá
+   los perfiles de personal y las cuentas habilitadas. Si hay fichas sin
+   vincular, seguí el [procedimiento de conciliación de distribuidores](https://github.com/lautaro-peralta/tgs-backend/blob/2c9b833/docs/07-SECURITY.md).
+   Pausá las escrituras y la emisión de enlaces. Ejecutá, en este orden,
    `scripts/add-distributor-price.sql`, `scripts/add-auth-recovery.sql` y
-   `scripts/harden-email-verification.sql` del backend. Pausá las escrituras y
-   la emisión de enlaces antes de migrar. El último script convierte tokens
-   anteriores en hashes. Ensayá la restauración del respaldo antes del cambio.
+   `scripts/harden-email-verification.sql` del backend. Este último convierte
+   los tokens anteriores en hashes. La versión anterior no reconoce esos hashes.
    Desplegá primero el backend y después el frontend. En Vercel, el rewrite de `/api` de la instancia
    de evaluación tiene que apuntar a su propio backend.
 

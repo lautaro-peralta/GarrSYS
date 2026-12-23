@@ -21,5 +21,5 @@ logs: ## Muestra los registros
 status: ## Muestra el estado de los contenedores
 	@cd infra && docker compose ps
 
-load-data: ## Carga los datos de prueba (vacía las tablas antes)
+load-data: ## Carga los datos de prueba en una base local vacía
 	@cd apps/backend && pnpm seed

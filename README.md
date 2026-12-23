@@ -49,7 +49,7 @@ repositories run their tests in CI on every pull request.
 
 ## Run it locally
 
-You need Node 22, pnpm and Docker.
+Use Node 24, Corepack and Docker. Run `corepack enable` to select the pinned pnpm version in each service.
 
 ```bash
 git clone --recurse-submodules https://github.com/lautaro-peralta/garrsys.git
@@ -57,16 +57,20 @@ cd garrsys
 make start                               # PostgreSQL and Redis
 
 cd apps/backend
-pnpm install
+pnpm install --frozen-lockfile
 cp .env.example .env.development         # then set JWT_SECRET
+pnpm build && pnpm schema:create         # first run on an empty local database only
+pnpm seed                                # sample data, once
 pnpm start:dev                           # API on http://localhost:3000
 
 # in another terminal
-cd apps/backend && pnpm seed             # sample data
-cd ../frontend && pnpm install && pnpm start   # app on http://localhost:4200
+cd apps/frontend
+pnpm install --frozen-lockfile --ignore-scripts
+pnpm start                               # app on http://localhost:4200
 ```
 
-Log in as `thomas.shelby` with the password `password123` to see it as an admin.
+For local development, log in as `thomas.shelby` with the sample password
+`password123`. The evaluation seed generates credentials for a separate database.
 There is a longer [guide in Spanish](docs/guia.md), with every sample user and
 common problems.
 
@@ -74,8 +78,14 @@ common problems.
 
 - Screens load whole lists and filter them in the browser. That is fine for this
   amount of data, but not for tens of thousands of sales.
-- The database schema is synchronised by the ORM in development; there are no
-  versioned migrations yet.
+- The ORM synchronises the schema in development. Apply the SQL scripts listed
+  in the [evaluation guide](docs/evaluacion.md) when updating a deployed database.
+
+## Evaluation
+
+See the [evaluation review](docs/evaluacion.md) for verification steps, outstanding
+risks and privacy requirements. Use the [security policy](SECURITY.md) to report
+findings or coordinate testing.
 
 ## Team
 

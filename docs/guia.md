@@ -7,14 +7,14 @@ Para una visión general del proyecto, ver el [README](../README.md).
 
 ### Software Obligatorio
 - **Node.js** >= 22 LTS
-- **pnpm** >= 9 (gestor de paquetes)
+- **Corepack** para usar la versión de pnpm de cada servicio
 - **Docker** >= 24 y **Docker Compose** >= 2
 - **Git** (con soporte para submódulos)
 
 ### Verificar instalación
 ```bash
 node --version       # v22+
-pnpm --version       # 9+
+corepack enable
 docker --version     # 24+
 docker compose version
 git --version
@@ -137,21 +137,22 @@ pnpm start
 
 ## Usuarios de Prueba
 
-Después de cargar los datos de prueba, puedes ingresar con estas credenciales:
+Estas credenciales corresponden al seed local. Para preparar una instancia
+separada, seguí la [guía de evaluación](evaluacion.md).
 
-| Rol | Email | Password | Funciones |
+| Rol | Usuario | Password | Funciones |
 |-----|-------|----------|-----------|
-| **Admin** | `thomas.shelby@shelbyltd.co.uk` | `password123` | Acceso total, gestión de usuarios |
-| **Partner 1** | `arthur.shelby@shelbyltd.co.uk` | `password123` | Consejo, decisiones |
-| **Partner 2** | `polly.gray@shelbyltd.co.uk` | `password123` | Consejo, decisiones |
-| **Distributor 1** | `john.shelby@shelbyltd.co.uk` | `password123` | Ventas, inventario |
-| **Distributor 2** | `michael.gray@shelbyltd.co.uk` | `password123` | Ventas, inventario |
-| **Distributor 3** | `isaiah.jesus@shelbyltd.co.uk` | `password123` | Ventas, inventario |
-| **Client 1** | `alfie@solomonsltd.co.uk` | `password123` | Compras |
-| **Client 2** | `johnny@example.com` | `password123` | Compras |
-| **Client 3** | `aberama@goldltd.com` | `password123` | Compras |
-| **Authority 1** | `campbell@birminghampd.gov.uk` | `password123` | Inspecciones |
-| **Authority 2** | `moss@birminghampd.gov.uk` | `password123` | Inspecciones |
+| **Admin** | `thomas.shelby` | `password123` | Acceso total, gestión de usuarios |
+| **Partner 1** | `arthur.shelby` | `password123` | Consejo, decisiones |
+| **Partner 2** | `polly.gray` | `password123` | Consejo, decisiones |
+| **Distributor 1** | `john.shelby` | `password123` | Ventas, inventario |
+| **Distributor 2** | `michael.gray` | `password123` | Ventas, inventario |
+| **Distributor 3** | `isaiah.jesus` | `password123` | Ventas, inventario |
+| **Client 1** | `alfie.solomons` | `password123` | Compras |
+| **Client 2** | `johnny.dogs` | `password123` | Compras |
+| **Client 3** | `aberama.gold` | `password123` | Compras |
+| **Authority 1** | `insp.campbell` | `password123` | Inspecciones |
+| **Authority 2** | `moss.officer` | `password123` | Inspecciones |
 
 **Datos de prueba incluidos:** 15 zonas, 26 productos, 27 usuarios, 12 ventas,
 10 sobornos, 8 decisiones del consejo y 4 revisiones mensuales.
@@ -160,15 +161,16 @@ Después de cargar los datos de prueba, puedes ingresar con estas credenciales:
 
 ## Cargar Datos de Prueba
 
-Con el backend iniciado al menos una vez (crea las tablas):
+Para la primera carga en una base local vacía, antes de iniciar la API
 
 ```bash
 cd apps/backend
+pnpm build
+pnpm schema:create
 pnpm seed
 ```
 
-Vacía todas las tablas antes de cargar, y sólo se conecta a `localhost`. Desde la
-raíz también funciona `make load-data`.
+La carga inicial se detiene si la base ya tiene datos. El comando `make load-data` ejecuta la misma carga. Para reemplazar datos de una demo local descartable en `tpdesarrollo` existe `pnpm seed --reset-demo`. Ese comando borra los datos de la demo.
 
 ### Verificar que los datos se cargaron
 
@@ -180,7 +182,7 @@ curl http://localhost:3000/api-docs
 curl -X POST http://localhost:3000/api/auth/login \
   -H "Content-Type: application/json" \
   -d '{
-    "email": "thomas.shelby@shelbyltd.co.uk",
+    "email": "thomas.shelby",
     "password": "password123"
   }'
 ```
@@ -340,7 +342,7 @@ nvm use 22
 
 **Solución:**
 ```bash
-npm install -g pnpm@latest
+corepack enable
 pnpm --version  # Verificar
 ```
 
